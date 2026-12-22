@@ -1,14 +1,46 @@
 # InsightOps AI
 
-A local application for analysts who receive unfamiliar spreadsheets. It shows what a file
-contains, which conclusions it supports, and how a reviewer can reproduce them.
+**Ask questions about a spreadsheet you have never seen, and get answers a reviewer can check.**
 
-**All five planned days are built.** Import a CSV or one Excel sheet, profile it, confirm what its columns
-mean, and check it against independent retail controls. Then compare two periods, ask questions, and
-review and export a report. Save a confirmed setup and process a new file every day.
+InsightOps AI is a local application for analysts. It shows what a file contains, which conclusions
+the file supports, and where every number came from. A small language model on your own computer reads
+the questions. It never calculates a figure or writes an answer.
 
-This is a local demonstration tested on synthetic data, not a production system. Results and
-limitations are in [PROGRESS.md](PROGRESS.md).
+![The answer to "Why did sales fall?", listing the stores, regions and categories behind the change](docs/images/ask.png)
+
+## What it does
+
+- **Profiles a CSV or Excel sheet** and lists its problems with their source rows. It repairs nothing.
+- **Suggests what each column means,** and waits for a person to confirm it.
+- **Compares two periods** and shows which groups account for the change, without claiming a cause.
+- **Checks sales against independent control totals.** If they do not match, all figures are withheld.
+- **Drafts a report** in which every figure has an evidence ID. Changed data makes an approval invalid.
+- **Processes daily files** with a saved setup, and pauses when a file changes.
+
+| Which store accounts for the drop | What happens when a store's records are missing |
+| --- | --- |
+| ![Bar chart: store A down INR 25,000, store B up INR 5,000](docs/images/by_store.png) | ![A held file: expected 12 transactions for store B, found 0](docs/images/held.png) |
+
+## How it is built
+
+Python, Streamlit, DuckDB, pandas, Pydantic, Plotly and Ollama.
+
+- **The model picks the question, not the answer.** It may only choose one of five operations in a fixed
+  format. Code checks that choice, calculates and writes every sentence.
+- **Money is exact.** Amounts are whole paise, never floating-point numbers.
+- **Repeating a step is safe.** Each write is one transaction behind a file lock, so a crash or two
+  runs at once leave one result.
+
+| Measured on one Windows laptop | Result |
+| --- | --- |
+| Offline tests | 334 passed |
+| Tests with the real model, `qwen2.5:3b` | 3 passed |
+| Import through calculated figures, 10,000 rows, median of five runs | 1.64 s |
+| Answer to a question, median of five | 1.23 s |
+
+This is a local demonstration tested on synthetic data, not a production system. No time saving has
+been measured with people. [PROGRESS.md](PROGRESS.md) lists all results and limitations, and
+[docs/architecture.md](docs/architecture.md) explains the design decisions.
 
 ## Set up
 

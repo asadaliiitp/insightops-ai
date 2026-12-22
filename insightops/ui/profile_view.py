@@ -13,22 +13,19 @@ from . import state
 def render() -> None:
     view = state.active_view()
     if view is None:
-        st.info("No file is open. Go to Sources to upload one or try an example.")
+        state.no_file()
         return
     profile = view.profile
     _summary(profile)
-    st.info(
-        "**Next step:** confirm what the columns mean. If a finding is a real error, correct the "
-        "source file first and upload it from Sources as a new revision. This version is kept."
-    )
-    st.button(
-        "Continue to Mapping",
-        type="primary",
-        on_click=state.go,
-        args=(state.MAPPING,),
-        disabled=state.busy(),
-        key="to_mapping",
-    )
+    with st.container(border=True):
+        words, action = st.columns([3, 1], vertical_alignment="center")
+        words.markdown(
+            "**Next step:** confirm what the columns mean. If a finding is a real error, correct "
+            "the source file first and upload it from Sources as a new revision. This version is "
+            "kept."
+        )
+        with action:
+            state.page_button("Continue to Mapping", state.MAPPING)
     st.subheader("Needs attention")
     _findings(view)
     st.subheader(f"First {len(view.preview.rows)} rows")
@@ -52,6 +49,11 @@ def _summary(profile: Profile) -> None:
         )
 
 
+def _level(severity: str) -> str:
+    word = severity.capitalize()
+    return f":orange-badge[{word}]" if severity == "warning" else f":gray-badge[{word}]"
+
+
 def _findings(view: SnapshotView) -> None:
     findings = {f.finding_id: f for f in view.profile.findings}
     if not findings:
@@ -62,7 +64,7 @@ def _findings(view: SnapshotView) -> None:
         pd.DataFrame(
             [
                 {
-                    "Level": f.severity.capitalize(),
+                    "Level": _level(f.severity),
                     "Finding": esc(f.message),
                     "What to do": esc(f.next_step),
                     "Rows": f"{f.affected_rows:,}",

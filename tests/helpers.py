@@ -102,3 +102,20 @@ SALES_ANSWERS = {
     "amount_basis": AmountBasis.ROW,
     "sign_rule": SignRule.KIND,
 }
+
+
+def settle(app):
+    """Drop the disabled buttons drawn while busy, then draw the screen once more.
+
+    The test harness keeps them and would run their callbacks again. A browser removes them.
+    """
+    _forget_disabled_buttons(app.main)
+    return app.run()
+
+
+def _forget_disabled_buttons(block) -> None:
+    for index, child in list(block.children.items()):
+        if getattr(child, "type", "") == "button" and child.disabled:
+            del block.children[index]
+        elif hasattr(child, "children"):
+            _forget_disabled_buttons(child)

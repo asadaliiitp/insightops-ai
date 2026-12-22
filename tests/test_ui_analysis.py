@@ -2,25 +2,14 @@
 
 import pytest
 
+from .helpers import settle
 from .test_ui_mapping import click, go, map_demo, words
-
-
-def forget_replaced_buttons(block):
-    """The harness keeps the disabled buttons drawn while busy, and then runs their callbacks.
-
-    A browser removes them. Without this, the next click would also ask a starter question.
-    """
-    for index, child in list(block.children.items()):
-        if getattr(child, "type", "") == "button" and child.disabled:
-            del block.children[index]
-        elif hasattr(child, "children"):
-            forget_replaced_buttons(child)
 
 
 def ask(app, question):
     app.chat_input(key="question").set_value(question).run()
     assert not app.exception
-    forget_replaced_buttons(app.main)
+    settle(app)
 
 
 def test_compare_ask_report_and_export(app):

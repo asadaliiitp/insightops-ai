@@ -18,7 +18,7 @@ _STATE = {
 def render() -> None:
     view = state.active_view()
     if view is None:
-        st.info("No file is open. Go to Sources to upload one or try an example.")
+        state.no_file()
         return
     snapshot_id = view.snapshot.snapshot_id
     report = state.guarded(state.coordinator().current_report, snapshot_id)
@@ -33,10 +33,12 @@ def render() -> None:
     )
     if report.status is TrustStatus.HELD:
         _held(snapshot_id)
-    elif report.state == "draft":
-        _review(snapshot_id, report)
     else:
-        _decided(snapshot_id, report)
+        with st.container(border=True):
+            if report.state == "draft":
+                _review(snapshot_id, report)
+            else:
+                _decided(snapshot_id, report)
     with st.container(border=True):
         # Every value from the file was escaped when the report was written.
         st.markdown(report.markdown)
@@ -58,22 +60,23 @@ def _held(snapshot_id: str) -> None:
 def _review(snapshot_id: str, report: Report) -> None:
     st.markdown("Review the draft below, then approve it or return it with a reason.")
     # Keyed by report, so text typed for one draft never decides another.
-    reviewer = st.text_input(
+    left, right = st.columns(2)
+    reviewer = left.text_input(
         "Reviewer name",
         key=f"reviewer_{report.report_id}",
         max_chars=60,
         disabled=state.busy(),
         help="A label only. This computer does not check who you are.",
     )
-    reason = st.text_input(
+    reason = right.text_input(
         "Reason (needed to return it)",
         key=f"reason_{report.report_id}",
         max_chars=1000,
         disabled=state.busy(),
     )
-    approve, back, _ = st.columns([1, 1, 3])
+    actions = st.container(horizontal=True)
     named = bool(reviewer.strip())
-    approve.button(
+    actions.button(
         "Approve",
         type="primary",
         key="approve",
@@ -81,7 +84,7 @@ def _review(snapshot_id: str, report: Report) -> None:
         on_click=state.request,
         args=(_decide, snapshot_id, report.report_id, "approved", reviewer, reason),
     )
-    back.button(
+    actions.button(
         "Return",
         key="return",
         disabled=state.busy() or not named or not reason.strip(),

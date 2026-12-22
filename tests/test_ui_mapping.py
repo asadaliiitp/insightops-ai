@@ -2,10 +2,13 @@
 
 from insightops.contracts import AmountBasis, AmountScale, Grain, IdScope, Role, SignRule
 
+from .helpers import settle
+
 
 def words(app):
     kinds = (app.markdown, app.title, app.caption, app.info, app.warning, app.error, app.success)
-    return " ".join(e.value for kind in kinds for e in kind)
+    figures = [f"{m.label} {m.value}" for m in app.metric]
+    return " ".join([*(e.value for kind in kinds for e in kind), *figures])
 
 
 def go(app, page):
@@ -22,6 +25,7 @@ def pick(app, ending, value):
 def click(app, key):
     app.button(key=key).click().run()
     assert not app.exception
+    settle(app)
 
 
 def map_demo(app, key):

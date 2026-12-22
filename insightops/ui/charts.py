@@ -30,7 +30,7 @@ def _scale(result: AnalysisResult) -> float:
 def _draw(figure: go.Figure, result: AnalysisResult, key: str, height: int):
     figure.update_layout(
         height=height,
-        margin={"l": 8, "r": 24, "t": 56, "b": 56},
+        margin={"l": 8, "r": 24, "t": 48, "b": 56},
         title={
             "text": f"{_plain(result.scope_text, 110)}<br><b>{result.trust_label}</b>",
             "font": {"size": 13, "color": MUTED},

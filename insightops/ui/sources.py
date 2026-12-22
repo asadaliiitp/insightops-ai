@@ -13,7 +13,18 @@ from . import state
 NEW_DATASET = ""
 
 
+_STEPS = (
+    ("1. Open a file", "See its rows, blanks, repeats and doubtful values. Nothing is changed."),
+    ("2. Confirm its columns", "The app suggests what each one means. You decide."),
+    ("3. Compare, ask, report", "Every figure shows its source and how far to trust it."),
+)
+
+
 def render() -> None:
+    if state.active_view() is None:
+        for (title, text), column in zip(_STEPS, st.columns(3), strict=True):
+            with column.container(border=True, height="stretch"):
+                st.markdown(f"**{title}**  \n{text}")
     st.subheader("Choose a source")
     upload, demo, history = st.tabs(["Upload", "Try demo", "Local history"])
     with upload:
@@ -133,20 +144,21 @@ def _choose_dataset() -> str:
 
 def _demo() -> None:
     st.markdown("Synthetic files that work offline. Start with **Clean sales**.")
-    for case in DEMOS.values():
-        with st.container(border=True):
-            words, action = st.columns([4, 1], vertical_alignment="center")
-            words.markdown(f"**{case.title}**  \n{case.description}")
-            action.button(
-                "Open",
-                key=f"demo_{case.key}",
-                help=f"Open the {case.title.lower()} example",
-                disabled=state.busy(),
-                on_click=state.request,
-                args=(_import_demo, case.key),
-                width="stretch",
-            )
-
+    cases = list(DEMOS.values())
+    for first in range(0, len(cases), 3):
+        for case, column in zip(cases[first : first + 3], st.columns(3), strict=False):
+            with column.container(border=True, height="stretch", vertical_alignment="distribute"):
+                st.markdown(f"**{case.title}**  \n{case.description}")
+                st.button(
+                    "Open",
+                    type="primary" if case.key == "clean" else "secondary",
+                    key=f"demo_{case.key}",
+                    help=f"Open the {case.title.lower()} example",
+                    disabled=state.busy(),
+                    on_click=state.request,
+                    args=(_import_demo, case.key),
+                    width="stretch",
+                )
     _delete()
 
 

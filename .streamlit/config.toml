@@ -18,3 +18,11 @@ primaryColor = "#163B54"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F1F5F8"
 textColor = "#1B2730"
+borderColor = "#D9E0E6"
+headingFontSizes = ["2rem", "1.4rem", "1.25rem", "1.1rem", "1rem", "0.9rem"]
+# Darker than Streamlit's own, so badge text is easy to read on its tint.
+redTextColor = "#A8231D"
+orangeTextColor = "#8F4700"
+greenTextColor = "#17633A"
+blueTextColor = "#1D5796"
+grayTextColor = "#4F5B64"

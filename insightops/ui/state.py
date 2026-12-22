@@ -102,10 +102,16 @@ def trust_badge(label: str) -> str:
     return f":{'green' if label == RECONCILED else 'orange'}-badge[{label}]"
 
 
-def page_button(label: str, page: str) -> None:
+def no_file() -> None:
+    """The same way forward on every screen that needs a file."""
+    st.info("No file is open. Upload one or try an example.")
+    page_button("Go to Sources", SOURCES)
+
+
+def page_button(label: str, page: str, *, primary: bool = True) -> None:
     st.button(
         label,
-        type="primary",
+        type="primary" if primary else "secondary",
         on_click=go,
         args=(page,),
         disabled=busy(),

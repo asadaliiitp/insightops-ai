@@ -15,6 +15,7 @@ from . import (
     runs_view,
     sources,
     state,
+    theme,
 )
 
 PAGES = {
@@ -26,6 +27,15 @@ PAGES = {
     state.REPORTS: reports_view.render,
     state.RUNS: runs_view.render,
 }
+ICONS = {
+    state.SOURCES: "folder_open",
+    state.PROFILE: "table_chart",
+    state.MAPPING: "rule",
+    state.OVERVIEW: "monitoring",
+    state.ASK: "chat",
+    state.REPORTS: "description",
+    state.RUNS: "history",
+}
 BADGE = {
     TrustStatus.HELD: "red",
     TrustStatus.PROFILE_ONLY: "blue",
@@ -36,8 +46,7 @@ BADGE = {
 
 def main() -> None:
     st.set_page_config(page_title="InsightOps AI", layout="wide")
-    # A table's own toolbar would download it without its trust label.
-    st.html("<style>[data-testid='stElementToolbar'] {display: none}</style>")
+    theme.apply()
     state.restore_from_address()
     if target := st.session_state.pop("go_to", None):
         st.session_state.page = target
@@ -47,6 +56,8 @@ def main() -> None:
             "Screen",
             list(PAGES),
             key="page",
+            format_func=lambda name: f":material/{ICONS[name]}: {name}",
+            label_visibility="collapsed",
             disabled=state.busy(),
             on_change=state.clear_messages,
         )
@@ -81,6 +92,7 @@ def _header(view: SnapshotView | None) -> None:
         parts.append(f"Mapping {mapping.revision} confirmed {local_time(mapping.confirmed_at)}")
     if refreshed := st.session_state.get("refreshed_at"):
         parts.append(f"Last refreshed {local_time(refreshed)}")
-    st.markdown(" · ".join(parts))
+    st.caption(" · ".join(parts))
     trust = view.evaluation.assessment
-    st.markdown(f":{BADGE[trust.status]}-badge[{trust.status.value}] {esc(trust.reason)}")
+    with st.container(key=f"trust_{trust.status.name.lower()}"):
+        st.markdown(f":{BADGE[trust.status]}-badge[{trust.status.value}] {esc(trust.reason)}")

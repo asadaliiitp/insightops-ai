@@ -97,10 +97,14 @@ def run_a_date() -> None:
         st.table(pd.DataFrame([_job_row(j) for j in jobs[:15]]).set_index("Date"))
 
 
+_STATE_COLOUR = {"completed": "green", "waiting": "blue", "on_hold": "orange", "failed": "red"}
+
+
 def _job_row(job: Job) -> dict[str, str]:
     return {
         "Date": f"{job.business_date:%d %b %Y}",
-        "State": job.state.replace("_", " ").capitalize(),
+        "State": f":{_STATE_COLOUR.get(job.state, 'gray')}-badge["
+        f"{job.state.replace('_', ' ').capitalize()}]",
         "Result": esc(job.message),
         "Automatic tries": str(job.automatic_attempts),
         "Updated": local_time(job.updated_at),

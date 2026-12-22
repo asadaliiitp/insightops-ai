@@ -33,7 +33,7 @@ Python, Streamlit, DuckDB, pandas, Pydantic, Plotly and Ollama.
 
 | Measured on one Windows laptop | Result |
 | --- | --- |
-| Offline tests | 334 passed |
+| Offline tests | 335 passed |
 | Tests with the real model, `qwen2.5:3b` | 3 passed |
 | Import through calculated figures, 10,000 rows, median of five runs | 1.64 s |
 | Answer to a question, median of five | 1.23 s |

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 22 December 2026.
+Last updated 23 December 2026.
 
 | Stage | State |
 | --- | --- |
@@ -35,7 +35,8 @@ Windows 11, Python 3.12.4, 16 logical processors, 16 GB memory, RTX 3050 laptop 
 | Clean folder: `python -m pytest -q -m live_model` | 3 passed |
 | Clean folder: live tests with the model address switched off | 3 skipped as BLOCKED, none passed |
 | Clean folder: demo configuration for 15 December, app start | RECONCILED, exit code 0. The page answered. |
-| Project folder: all offline tests on the final code | 334 passed |
+| Project folder: all offline tests after the 23 December screen changes | 335 passed, run as separate parts at the same time |
+| Browser, 23 December: all seven screens, a held file, keyboard menu; Profile at 420 pixels wide | Worked. The clean folder, benchmark and walkthrough were not repeated. |
 | `python -m scripts.benchmark` | Median 1.64 s, target under 10 s. All totals matched. |
 | Two-minute walkthrough rehearsed in the browser, real model | Every step worked. The app itself needed about 9 s in total. |
 | Live tests with Ollama 0.40.25 and `qwen2.5:3b` | 3 passed |
@@ -88,6 +89,16 @@ first draft. The first load of the model after installing took over a minute, an
 
 - The contract asks for the last refresh in the header. It was missing and is now shown.
 - The README did not mention the quantity unit, without which net quantity is not available.
+
+## What changed in the screens on 23 December
+
+Only the layout changed. Calculations, trust rules and stored data did not.
+
+- The trust status is a coloured banner under the title, always with its name in words.
+- Mapping shows one short row per column. Whole-file figures sit side by side.
+- Screens with no file open have a button to Sources, and Overview leads on to Ask and Reports.
+- The browser check found that a very long amount was cut off with "…". It now wraps, and a test keeps
+  the rule in place.
 
 ## Known limitations
 

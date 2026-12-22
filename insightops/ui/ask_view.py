@@ -20,7 +20,7 @@ _INTENTS = {
 def render() -> None:
     view = state.active_view()
     if view is None:
-        st.info("No file is open. Go to Sources to upload one or try an example.")
+        state.no_file()
         return
     evaluation = view.evaluation
     st.subheader("Ask about this file")
@@ -51,6 +51,7 @@ def render() -> None:
     )
     answers = state.coordinator().conversation(snapshot_id)
     if not answers:
+        st.markdown("**Try one of these**")
         _starters(snapshot_id, released)
     added = _in_report(view)
     for i, answer in enumerate(reversed(answers)):
@@ -78,8 +79,9 @@ def _starters(snapshot_id: str, released: bool) -> None:
 
 
 def _choices(snapshot_id: str, questions: tuple[str, ...], key: str) -> None:
+    row = st.container(horizontal=True)
     for i, question in enumerate(questions):
-        st.button(
+        row.button(
             esc(question),
             key=f"{key}_{i}",
             on_click=state.request,
@@ -110,7 +112,7 @@ def _source(answer: Answer) -> str:
 def _answer(view: SnapshotView, answer: Answer, *, latest: bool, added: bool) -> None:
     snapshot_id = view.snapshot.snapshot_id
     with st.container(border=True):
-        st.markdown(f"**{esc(answer.question)}**")
+        st.markdown(f"##### {esc(answer.question)}")
         if answer.message:
             st.markdown(esc(answer.message))
         if answer.facts:

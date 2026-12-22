@@ -27,7 +27,7 @@ from . import charts, state
 def render() -> None:
     view = state.active_view()
     if view is None:
-        st.info("No file is open. Go to Sources to upload one or try an example.")
+        state.no_file()
         return
     evaluation = view.evaluation
     if evaluation.mapping is None:
@@ -51,18 +51,16 @@ def _figures(view: SnapshotView, metrics: tuple[Metric, ...]) -> None:
     if not shown:
         return
     st.subheader("Whole-file figures")
-    for metric in shown:
-        # One figure per line, because Streamlit cuts off numbers in narrow cards.
-        with st.container(border=True):
-            figure, about = st.columns(2, vertical_alignment="center")
-            figure.metric(metric.name, metric.display)
+    for metric, column in zip(shown, st.columns(max(2, len(shown))), strict=False):
+        with column.container(border=True, height="stretch"):
+            st.metric(metric.name, metric.display)
             if view.evaluation.assessment.status is TrustStatus.EXPLORATORY:
-                figure.markdown(":orange-badge[Completeness unverified]")
-            about.caption(
+                st.markdown(":orange-badge[Completeness unverified]")
+            st.caption(
                 f"{esc(metric.formula)}. Source: revision {view.snapshot.revision}, all rows."
             )
             for note in metric.notes:
-                about.caption(esc(note))
+                st.caption(esc(note))
 
 
 # --- Periods, filters and charts ----------------------------------------------------
@@ -98,6 +96,9 @@ def _analysis(view: SnapshotView) -> None:
             "Split by", list(headings), format_func=headings.get, key="split", disabled=state.busy()
         )
         _result(next(r for r in splits if r.request.dimension == chosen))
+    with st.container(horizontal=True):
+        state.page_button("Ask a question", state.ASK)
+        state.page_button("Review the report", state.REPORTS, primary=False)
 
 
 def _result(result: AnalysisResult) -> None:
@@ -135,8 +136,7 @@ def _comparison(result: AnalysisResult) -> None:
         (earlier, request.prior.text, change.prior_display),
         (delta, "Change", change.delta_display),
     ):
-        # Markdown wraps a long figure, while a metric card would cut it off.
-        column.markdown(f"{esc(name)}  \n**{esc(value)}**")
+        column.metric(name, value)
     words = []
     if change.percent_display:
         words.append(f"**{esc(change.percent_display)}**")
@@ -193,12 +193,15 @@ def _scope_form(view: SnapshotView, scope: Scope | None) -> None:
         else:
             st.caption(f"Dates in the file: {Period(start=observed[0], end=observed[-1]).text}.")
             chosen = (scope.current, scope.prior) if confirmed else usual or (None, None)
-            current = _period_input("Later period", chosen[0], observed, f"later_{key}")
-            prior = _period_input("Earlier period", chosen[1], observed, f"earlier_{key}")
+            left, right = st.columns(2)
+            with left:
+                current = _period_input("Later period", chosen[0], observed, f"later_{key}")
+            with right:
+                prior = _period_input("Earlier period", chosen[1], observed, f"earlier_{key}")
         filters = _filter_inputs(snapshot_id, scope, key)
         ready = (current is None) == (prior is None)
-        apply, reset, _ = st.columns([2, 1, 2])
-        apply.button(
+        actions = st.container(horizontal=True)
+        actions.button(
             "Confirm periods and filters",
             type="primary",
             key="confirm_scope",
@@ -206,7 +209,7 @@ def _scope_form(view: SnapshotView, scope: Scope | None) -> None:
             on_click=state.request,
             args=(_set_scope, snapshot_id, current, prior, filters),
         )
-        reset.button(
+        actions.button(
             "Reset filters",
             key="reset_filters",
             disabled=state.busy() or not (scope and scope.filters),

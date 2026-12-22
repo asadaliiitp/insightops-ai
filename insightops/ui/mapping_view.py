@@ -53,13 +53,14 @@ _SIGNS = {
     SignRule.KIND: "Amounts are positive, and a column says SALE or RETURN",
     SignRule.SIGNED: "Returns are already negative, or there are none",
 }
+_CONFIDENCE = {"high": "green", "medium": "blue", "low": "gray"}
 _DATE_ORDERS = {name: name.capitalize() for name in DATE_READERS}
 
 
 def render() -> None:
     view = state.active_view()
     if view is None:
-        st.info("No file is open. Go to Sources to upload one or try an example.")
+        state.no_file()
         return
     form = _form(view)
     if form is None:
@@ -175,9 +176,9 @@ def _suggestion_buttons(view: SnapshotView, suggestions: SuggestionSet) -> None:
             else ""
         )
         st.markdown(f"**Suggested by heading rules, not AI.**{reason}")
-    ask, reset, _ = st.columns([2, 2, 3])
+    actions = st.container(horizontal=True)
     snapshot_id = view.snapshot.snapshot_id
-    ask.button(
+    actions.button(
         "Ask the local model",
         help="Sends headings and value statistics to the model on this computer. "
         "Cell values are not sent. This can take a minute.",
@@ -185,15 +186,13 @@ def _suggestion_buttons(view: SnapshotView, suggestions: SuggestionSet) -> None:
         on_click=state.request,
         args=(_ask_model, snapshot_id),
         key="ask_model",
-        width="stretch",
     )
-    reset.button(
+    actions.button(
         "Reset to suggestions",
         disabled=state.busy(),
         on_click=state.request,
         args=(_reset, snapshot_id),
         key="reset_mapping",
-        width="stretch",
     )
 
 
@@ -202,43 +201,64 @@ def _roles(
 ) -> dict[str, Role | None]:
     st.caption("Only meanings that fit a column's values are offered.")
     suggested = {s.column_id: s for s in suggestions.fields}
-    return {
-        c.column_id: _role(c, base.roles.get(c.column_id), suggested[c.column_id], prefix)
-        for c in view.profile.columns
-    }
+    roles = {}
+    with st.container(border=True, key="column_rows"):
+        for i, c in enumerate(view.profile.columns):
+            if i:
+                st.divider()
+            roles[c.column_id] = _role(
+                c, base.roles.get(c.column_id), suggested[c.column_id], prefix
+            )
+    return roles
 
 
 def _role(
     column: ColumnProfile, current: Role | None, suggestion: Suggestion, prefix: str
 ) -> Role | None:
-    with st.container(border=True):
-        about, choice = st.columns([3, 2], vertical_alignment="center")
-        examples = ", ".join(e[:40] for e in column.examples) or "no values"
-        name = ROLE_NAMES[suggestion.role] if suggestion.role else UNDECIDED
-        about.markdown(
-            f"**{esc(column.heading)}**  \n{column.candidate_type.value}, such as {esc(examples)}"
-        )
-        about.caption(
-            f"Suggestion: {name} ({suggestion.confidence.value} confidence). "
-            f"{esc(suggestion.reason)}."
-        )
-        # Streamlit uses None for "nothing selected", so "Not decided" needs its own value.
-        options = ["", *compatible_roles(column.candidate_type)]
-        chosen = choice.selectbox(
-            f"Meaning of {column.heading}",
-            options,
-            index=options.index(current) if current in options else 0,
-            format_func=lambda role: ROLE_NAMES[role] if role else UNDECIDED,
-            label_visibility="collapsed",
-            disabled=state.busy(),
-            key=f"{prefix}_{column.column_id}",
-        )
-        return chosen or None
+    about, advice, choice = st.columns([3, 4, 3], vertical_alignment="center")
+    examples = ", ".join(e[:40] for e in column.examples) or "no values"
+    name = ROLE_NAMES[suggestion.role] if suggestion.role else UNDECIDED
+    about.markdown(f"**{esc(column.heading)}**")
+    about.caption(f"{column.candidate_type.value}, such as {esc(examples)}")
+    level = suggestion.confidence.value
+    advice.markdown(f"Suggestion: {name} :{_CONFIDENCE[level]}-badge[{level} confidence]")
+    advice.caption(f"{esc(suggestion.reason)}.")
+    # Streamlit uses None for "nothing selected", so "Not decided" needs its own value.
+    options = ["", *compatible_roles(column.candidate_type)]
+    chosen = choice.selectbox(
+        f"Meaning of {column.heading}",
+        options,
+        index=options.index(current) if current in options else 0,
+        format_func=lambda role: ROLE_NAMES[role] if role else UNDECIDED,
+        label_visibility="collapsed",
+        disabled=state.busy(),
+        key=f"{prefix}_{column.column_id}",
+    )
+    return chosen or None
 
 
-def _choose(label: str, options: dict, current: StrEnum | str | None, key: str, help_: str = ""):
+class _Pairs:
+    """Two questions per row, in reading order for the keyboard as well."""
+
+    def __init__(self) -> None:
+        self._free: list = []
+
+    def next(self):
+        if not self._free:
+            self._free = list(st.columns(2))
+        return self._free.pop(0)
+
+
+def _choose(
+    pairs: _Pairs,
+    label: str,
+    options: dict,
+    current: StrEnum | str | None,
+    key: str,
+    help_: str = "",
+):
     keys = list(options)
-    return st.selectbox(
+    return pairs.next().selectbox(
         label,
         keys,
         index=keys.index(current) if current in keys else None,
@@ -255,11 +275,15 @@ def _questions(
 ) -> MappingSpec:
     """Ask only what the chosen meanings require."""
     spec = MappingSpec(roles=roles)
+    pairs = _Pairs()
     answers: dict[str, object] = {
-        "grain": _choose("What does one row represent?", _GRAINS, base.grain, f"{prefix}_grain")
+        "grain": _choose(
+            pairs, "What does one row represent?", _GRAINS, base.grain, f"{prefix}_grain"
+        )
     }
     if spec.column(Role.ORDER_ID) or spec.column(Role.TRANSACTION_ID):
         answers["id_scope"] = _choose(
+            pairs,
             "Where is each order or transaction ID unique?",
             _SCOPES,
             base.id_scope,
@@ -274,6 +298,7 @@ def _questions(
                 "Ask the data owner if you are not sure."
             )
         answers["date_format"] = _choose(
+            pairs,
             "In what order are dates written?",
             _DATE_ORDERS,
             base.date_format or column.date_format,
@@ -281,6 +306,7 @@ def _questions(
         )
     if spec.column(Role.REVENUE):
         answers["amount_basis"] = _choose(
+            pairs,
             "What does each amount cover?",
             _BASES,
             base.amount_basis,
@@ -288,10 +314,15 @@ def _questions(
             "An order total repeated on every line would be counted several times.",
         )
         answers["amount_scale"] = _choose(
-            "Which unit are amounts written in?", _SCALES, base.amount_scale, f"{prefix}_scale"
+            pairs,
+            "Which unit are amounts written in?",
+            _SCALES,
+            base.amount_scale,
+            f"{prefix}_scale",
         )
         if not spec.column(Role.CURRENCY):
             answers["currency"] = _choose(
+                pairs,
                 "Which currency are all amounts in?",
                 {code: code for code in CURRENCIES},
                 base.currency,
@@ -299,10 +330,10 @@ def _questions(
             )
     if spec.column(Role.REVENUE) or spec.column(Role.QUANTITY):
         answers["sign_rule"] = _choose(
-            "How are returns recorded?", _SIGNS, base.sign_rule, f"{prefix}_sign"
+            pairs, "How are returns recorded?", _SIGNS, base.sign_rule, f"{prefix}_sign"
         )
     if spec.column(Role.QUANTITY):
-        unit = st.text_input(
+        unit = pairs.next().text_input(
             "Which one unit are all quantities in?",
             base.quantity_unit or "",
             max_chars=30,
@@ -353,7 +384,9 @@ def _consequences(
             [
                 {
                     "Figure": m.name,
-                    "Result": "Available" if m.available else "Not available",
+                    "Result": ":green-badge[Available]"
+                    if m.available
+                    else ":gray-badge[Not available]",
                     "Why": esc(" ".join(b.message for b in m.blockers)),
                     "What would help": esc(" ".join(b.fix for b in m.blockers)),
                 }

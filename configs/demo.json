@@ -1,0 +1,93 @@
+{
+  "format_version": "1",
+  "name": "Demo daily sales",
+  "folder": "../fixtures/inbox",
+  "file_pattern": "sales_{date}.csv",
+  "sheet": null,
+  "ready": "rename",
+  "columns": [
+    {
+      "heading": "Order_Date",
+      "type": "date",
+      "role": "event_date"
+    },
+    {
+      "heading": "Store_ID",
+      "type": "text",
+      "role": "store_id"
+    },
+    {
+      "heading": "Transaction_ID",
+      "type": "identifier",
+      "role": "transaction_id"
+    },
+    {
+      "heading": "Kind",
+      "type": "text",
+      "role": "event_kind"
+    },
+    {
+      "heading": "Item_Name",
+      "type": "text",
+      "role": "product"
+    },
+    {
+      "heading": "Category",
+      "type": "text",
+      "role": "category"
+    },
+    {
+      "heading": "Region",
+      "type": "text",
+      "role": "region"
+    },
+    {
+      "heading": "Units_Sold",
+      "type": "integer",
+      "role": "quantity"
+    },
+    {
+      "heading": "Amount_INR",
+      "type": "decimal",
+      "role": "revenue"
+    },
+    {
+      "heading": "Currency",
+      "type": "text",
+      "role": "currency"
+    }
+  ],
+  "answers": {
+    "grain": "transaction",
+    "id_scope": "store_day",
+    "date_format": "year-month-day",
+    "currency": null,
+    "amount_scale": "major",
+    "amount_basis": "row",
+    "sign_rule": "kind",
+    "quantity_unit": "units"
+  },
+  "currency_found": "INR",
+  "controls": {
+    "stores_pattern": "stores_{date}.csv",
+    "controls_pattern": "controls_{date}.csv",
+    "roster": [
+      "A",
+      "B"
+    ]
+  },
+  "dates_complete": true,
+  "metrics": [
+    "net_sales",
+    "units"
+  ],
+  "rules": {
+    "policy": "1",
+    "metrics": "1",
+    "analysis": "1",
+    "decline_percent": "10"
+  },
+  "timezone": "Asia/Kolkata",
+  "run_at": "08:00:00",
+  "retry_at": "08:15:00"
+}

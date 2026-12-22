@@ -1,0 +1,15 @@
+# Local data, logs and personal extracts stay out of version control
+/data/
+*.duckdb
+*.duckdb.wal
+*.lock
+logs/
+exports/
+.env
+
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,20 @@
+[server]
+address = "127.0.0.1"
+# Streamlit counts in MiB. The app itself enforces the exact 10,000,000 byte limit.
+maxUploadSize = 10
+# Reloading part of the code under a live session mixes old and new classes. Restart after edits.
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#163B54"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F8"
+textColor = "#1B2730"

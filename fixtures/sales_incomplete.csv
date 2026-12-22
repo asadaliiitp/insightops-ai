@@ -1,0 +1,37 @@
+Order_Date,Store_ID,Transaction_ID,Kind,Item_Name,Category,Region,Units_Sold,Amount_INR,Currency
+2026-12-08,A,000001,SALE,Notebook,Stationery,North,3,3219.89,INR
+2026-12-08,A,000002,SALE,Water Bottle,Kitchen,North,7,3184.70,INR
+2026-12-08,A,000003,SALE,Backpack,Bags,North,9,4632.71,INR
+2026-12-08,A,000004,SALE,Water Bottle,Kitchen,North,9,3626.21,INR
+2026-12-08,A,000005,SALE,Backpack,Bags,North,1,6598.33,INR
+2026-12-08,A,000006,SALE,Notebook,Stationery,North,6,6251.04,INR
+2026-12-08,A,000007,SALE,Water Bottle,Kitchen,North,6,4355.25,INR
+2026-12-08,A,000008,SALE,Water Bottle,Kitchen,North,7,4058.75,INR
+2026-12-08,A,000009,SALE,Desk Lamp,Lighting,North,9,5916.62,INR
+2026-12-08,A,000010,SALE,Desk Lamp,Lighting,North,4,3852.36,INR
+2026-12-08,A,000011,SALE,Desk Lamp,Lighting,North,1,14578.26,INR
+2026-12-08,A,000012,RETURN,Desk Lamp,Lighting,North,6,274.12,INR
+2026-12-08,B,000013,SALE,Backpack,Bags,South,6,2554.29,INR
+2026-12-08,B,000014,SALE,Water Bottle,Kitchen,South,3,4512.35,INR
+2026-12-08,B,000015,SALE,Water Bottle,Kitchen,South,8,4512.65,INR
+2026-12-08,B,000016,SALE,Desk Lamp,Lighting,South,8,3723.42,INR
+2026-12-08,B,000017,SALE,,,South,8,4531.07,INR
+2026-12-08,B,000018,SALE,Backpack,Bags,South,8,2790.99,INR
+2026-12-08,B,000019,SALE,Water Bottle,Kitchen,South,6,4174.03,INR
+2026-12-08,B,000020,SALE,Water Bottle,Kitchen,South,8,4011.68,INR
+2026-12-08,B,000021,SALE,Desk Lamp,Lighting,South,6,4592.03,INR
+2026-12-08,B,000022,SALE,Desk Lamp,Lighting,South,5,3747.35,INR
+2026-12-08,B,000023,SALE,Water Bottle,Kitchen,South,5,1277.66,INR
+2026-12-08,B,000024,RETURN,Backpack,Bags,South,9,427.52,INR
+2026-12-15,A,000025,SALE,Desk Lamp,Lighting,North,2,8996.32,INR
+2026-12-15,A,000026,SALE,Notebook,Stationery,North,1,7940.54,INR
+2026-12-15,A,000027,SALE,Backpack,Bags,North,4,6946.22,INR
+2026-12-15,A,000028,SALE,Notebook,Stationery,North,9,5855.43,INR
+2026-12-15,A,000029,SALE,Desk Lamp,Lighting,North,5,8802.85,INR
+2026-12-15,A,000030,SALE,Desk Lamp,Lighting,North,4,9043.87,INR
+2026-12-15,A,000031,SALE,Notebook,Stationery,North,7,7520.36,INR
+2026-12-15,A,000032,SALE,Notebook,Stationery,North,1,4466.66,INR
+2026-12-15,A,000033,SALE,Backpack,Bags,North,6,7256.75,INR
+2026-12-15,A,000034,SALE,Desk Lamp,Lighting,North,4,3764.60,INR
+2026-12-15,A,000035,SALE,Notebook,Stationery,North,2,10285.02,INR
+2026-12-15,A,000036,RETURN,Notebook,Stationery,North,2,878.62,INR

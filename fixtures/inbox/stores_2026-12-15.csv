@@ -1,0 +1,5 @@
+business_date,store_id,is_open
+2026-12-08,A,true
+2026-12-08,B,true
+2026-12-15,A,true
+2026-12-15,B,true

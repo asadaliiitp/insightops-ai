@@ -1,0 +1,5 @@
+business_date,store_id,expected_count,expected_net_paise
+2026-12-10,A,12,5000000
+2026-12-10,B,12,3000000
+2026-12-17,A,12,5500000
+2026-12-17,B,12,3100000

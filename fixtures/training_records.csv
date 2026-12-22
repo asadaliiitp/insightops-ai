@@ -1,0 +1,43 @@
+Badge_No,Team,Course,Completed_On,Score,Mode
+0001,Finance,Privacy,04/10/2026,85,Classroom
+0002,Support,Privacy,11/10/2026,10,Classroom
+0003,Design,First aid,09/04/2026,30,Classroom
+0004,Finance,First aid,07/11/2026,20,Online
+0005,Support,Safety,09/07/2026,0,Online
+0006,Design,First aid,05/01/2026,40,Classroom
+0007,Design,Safety,12/07/2026,60,Classroom
+0008,Design,Safety,02/01/2026,20,Classroom
+0009,Field,Privacy,11/07/2026,absent,Classroom
+0010,Design,First aid,10/06/2026,85,NA
+0011,Field,First aid,04/06/2026,0,Online
+0012,Support,First aid,12/06/2026,85,Online
+0013,Field,,11/10/2026,40,Online
+0014,Design,Safety,02/08/2026,100,Classroom
+0015,Support,Privacy,02/07/2026,20,Classroom
+0016,Support,Privacy,07/02/2026,5,Classroom
+0017,Finance,Safety,09/05/2026,80,Classroom
+0018,Support,Safety,01/02/2026,15,Classroom
+0019,Finance,First aid,05/10/2026,40,Online
+0020,Finance,Privacy,06/06/2026,55,NA
+0021,Design,First aid,07/08/2026,80,Online
+0022,Design,First aid,10/09/2026,40,Online
+0023,Field,First aid,05/07/2026,40,Classroom
+0024,Field,Safety,01/07/2026,90,Classroom
+0025,Finance,Safety,10/10/2026,100,Classroom
+0026,Field,,08/06/2026,55,Classroom
+0027,Support,First aid,01/10/2026,absent,Online
+0028,Design,Privacy,06/05/2026,100,Classroom
+0029,Field,Privacy,03/06/2026,25,Classroom
+0030,Support,First aid,05/07/2026,15,NA
+0031,Field,First aid,11/12/2026,20,Online
+0032,Field,Safety,11/05/2026,35,Classroom
+0033,Support,First aid,11/12/2026,15,Classroom
+0034,Design,Safety,06/11/2026,35,Online
+0035,Finance,First aid,06/12/2026,100,Classroom
+0036,Support,First aid,05/04/2026,15,Online
+0037,Field,Privacy,06/10/2026,25,Online
+0038,Finance,Privacy,10/06/2026,90,Classroom
+0039,Field,,09/05/2026,70,Classroom
+0040,Design,Safety,05/07/2026,90,NA
+0005,Support,Safety,09/07/2026,0,Online
+0018,Support,Safety,01/02/2026,15,Classroom

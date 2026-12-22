@@ -1,0 +1,4 @@
+# The same bytes on every computer. The store refuses a migration whose content has changed.
+* text=auto eol=lf
+# Fixtures are compared byte for byte, including the ones in subfolders.
+fixtures/** -text
